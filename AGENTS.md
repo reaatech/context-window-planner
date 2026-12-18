@@ -332,6 +332,10 @@ The project uses GitHub Actions for:
 - [ ] Test coverage: ≥90%
 - [ ] Documentation: updated as needed
 
+### GitHub Packages
+
+After a successful npm publication, Release calls the reusable GitHub Packages workflow with exactly the newly published package/version list. The mirror job has only `contents: read` and `packages: write`, and uses an isolated `GITHUB_TOKEN` npm configuration for `npm.pkg.github.com`. Manual workflow runs support dry-run verification and idempotent backfills. Every selected version must exist on npm and have a matching remote `<package>@<version>` tag; private packages are excluded and existing GitHub Packages versions are skipped. See `CONTRIBUTING.md` for commands.
+
 ## Security Considerations
 
 1. **Never log sensitive data** (API keys, tokens, user content)

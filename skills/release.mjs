@@ -274,6 +274,7 @@ Use this checklist before publishing a new version.
 
 - [ ] Verify npm package published
 - [ ] Verify GitHub release created
+- [ ] Verify new versions mirrored to GitHub Packages
 - [ ] Test installation: \`npm install @reaatech/context-window-planner@latest\`
 - [ ] Announce release (if significant)
 

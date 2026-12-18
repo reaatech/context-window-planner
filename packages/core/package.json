@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/context-window-planner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Optimize token allocation within LLM context windows",
   "type": "module",
   "main": "./dist/index.cjs",

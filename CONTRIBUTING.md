@@ -7,7 +7,7 @@ project! This document provides guidelines and instructions for contributing.
 
 ### Prerequisites
 
-- Node.js >= 20.19.0
+- Node.js >= 22.12.0 for development (published packages support Node.js >= 20)
 - pnpm >= 12.29.0
 - Git
 

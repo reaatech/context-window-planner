@@ -200,7 +200,7 @@ export function createRootPackageJson() {
     "tsup": "^9.0.0"
   },
   "engines": {
-    "node": ">=20.19.0",
+    "node": ">=22.12.0",
     "pnpm": ">=12.29.0"
   },
   "packageManager": "pnpm@12.29.0"

@@ -7,8 +7,8 @@ project! This document provides guidelines and instructions for contributing.
 
 ### Prerequisites
 
-- Node.js >= 18.0.0
-- pnpm >= 8.0.0
+- Node.js >= 20.19.0
+- pnpm >= 12.29.0
 - Git
 
 ### Setting Up Your Development Environment
@@ -68,10 +68,10 @@ pnpm test:watch     # Run tests in watch mode
 pnpm test:coverage  # Run tests with coverage report
 
 # Code Quality
-pnpm lint           # Run ESLint
-pnpm lint:fix       # Fix ESLint issues automatically
+pnpm lint           # Run Biome lint checks
+pnpm lint:fix       # Fix Biome issues automatically
 pnpm typecheck      # Run TypeScript type checking
-pnpm format         # Format code with Prettier
+pnpm format         # Format code with Biome
 
 # Cleanup
 pnpm clean          # Remove build artifacts
@@ -96,8 +96,8 @@ pnpm test:coverage
 ### Code Style
 
 - **TypeScript**: Strict mode enabled
-- **Formatting**: Prettier with 2-space indentation, single quotes
-- **Linting**: ESLint with TypeScript support
+- **Formatting**: Biome with 2-space indentation, single quotes
+- **Linting**: Biome with TypeScript support
 - **Imports**: Organized and sorted automatically
 
 Please ensure your code follows these standards before submitting a PR.

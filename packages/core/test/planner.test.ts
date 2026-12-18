@@ -233,4 +233,156 @@ describe('ContextPlanner', () => {
       expect(planner.getItems()).toHaveLength(0);
     });
   });
+
+  describe('configuration and state', () => {
+    it.each([Number.NaN, Number.POSITIVE_INFINITY, -0.1, 1.1])(
+      'rejects invalid safety margin %s',
+      (safetyMargin) => {
+        expect(
+          () =>
+            new ContextPlanner({
+              budget: 1000,
+              safetyMargin,
+              tokenizer,
+              strategy: createPriorityGreedyStrategy(),
+            }),
+        ).toThrow('Safety margin must be between 0 and 1');
+      },
+    );
+
+    it('supports explicit reservations and no safety margin', () => {
+      const configured = new ContextPlanner({
+        budget: 1000,
+        reserved: 100,
+        safetyMargin: 0,
+        tokenizer,
+        strategy: createPriorityGreedyStrategy(),
+      });
+      const budget = configured.getBudget();
+
+      expect(budget.reserved).toBe(100);
+      expect(budget.available).toBe(900);
+      expect(budget).not.toBe(configured.getBudget());
+    });
+
+    it('tracks dirty state across packing and mutations', () => {
+      expect(planner.isDirty).toBe(true);
+      planner.pack();
+      expect(planner.isDirty).toBe(false);
+
+      planner.add(createSystemPrompt({ content: 'Test' }, tokenizer));
+      expect(planner.isDirty).toBe(true);
+      planner.repack();
+      expect(planner.isDirty).toBe(false);
+      planner.remove('missing');
+      expect(planner.isDirty).toBe(true);
+      planner.clear();
+      expect(planner.isDirty).toBe(true);
+    });
+
+    it('reuses a cached result until items change', () => {
+      let executions = 0;
+      const delegate = createPriorityGreedyStrategy();
+      const cachingPlanner = new ContextPlanner({
+        budget: 1000,
+        tokenizer,
+        strategy: {
+          name: delegate.name,
+          execute(context) {
+            executions += 1;
+            return delegate.execute(context);
+          },
+        },
+      });
+      cachingPlanner.add(createSystemPrompt({ content: 'Test' }, tokenizer));
+
+      const first = cachingPlanner.pack();
+      expect(cachingPlanner.repack()).toBe(first);
+      expect(executions).toBe(1);
+      cachingPlanner.removeByType('system_prompt');
+      expect(cachingPlanner.pack()).not.toBe(first);
+      expect(executions).toBe(2);
+    });
+  });
+
+  describe('queries and turn planning', () => {
+    it('filters items by type and priority', () => {
+      const prompt = createSystemPrompt({ content: 'Prompt' }, tokenizer);
+      const turn = createConversationTurn({ role: 'user', content: 'Hello' }, tokenizer);
+      planner.addAll([prompt, turn]);
+
+      expect(planner.getItemsByType('conversation_turn')).toEqual([turn]);
+      expect(planner.getItemsByPriority(turn.priority)).toEqual([turn]);
+      expect(planner.getItemsByType('missing')).toEqual([]);
+    });
+
+    it('uses the default turn estimate for an empty planner', () => {
+      expect(planner.plan(5)).toEqual({
+        turnCount: 5,
+        tokensPerTurn: 200,
+        remainingForStatic: 8500,
+        feasible: true,
+      });
+    });
+
+    it('uses average turn tokens and accounts for static items', () => {
+      const turns = [
+        createConversationTurn({ role: 'user', content: 'short' }, tokenizer),
+        createConversationTurn({ role: 'assistant', content: 'a longer answer' }, tokenizer),
+      ];
+      const prompt = createSystemPrompt({ content: 'instructions' }, tokenizer);
+      planner.addAll([prompt, ...turns]);
+
+      const result = planner.plan(1);
+      const average = Math.ceil(
+        turns.reduce((sum, turn) => sum + turn.tokenCount, 0) / turns.length,
+      );
+      expect(result.turnCount).toBe(1);
+      expect(result.tokensPerTurn).toBe(average);
+      expect(result.feasible).toBe(true);
+    });
+
+    it('reports infeasible plans when no turns fit or static items exhaust the budget', () => {
+      expect(planner.plan(0).feasible).toBe(false);
+
+      const prompt = createSystemPrompt({ content: 'x'.repeat(1000) }, tokenizer);
+      const constrained = new ContextPlanner({
+        budget: prompt.tokenCount,
+        safetyMargin: 0,
+        tokenizer,
+        strategy: createPriorityGreedyStrategy(),
+      });
+      constrained.add(prompt);
+      expect(constrained.plan()).toEqual({
+        turnCount: 0,
+        tokensPerTurn: 200,
+        remainingForStatic: prompt.tokenCount,
+        feasible: false,
+      });
+    });
+
+    it('reports false when current items exceed the available budget', () => {
+      planner.add(new GenerationBuffer({ reservedTokens: 20000 }));
+      expect(planner.fitsInBudget()).toBe(false);
+      expect(planner.getTokenUsage().remaining).toBe(0);
+    });
+
+    it('groups summary entries by every priority', () => {
+      const prompt = createSystemPrompt(
+        { content: 'Critical', priority: Priority.Critical },
+        tokenizer,
+      );
+      const turn = createConversationTurn(
+        { role: 'user', content: 'Low', priority: Priority.Low },
+        tokenizer,
+      );
+      planner.addAll([prompt, turn]);
+
+      const summary = planner.getSummary();
+      expect(summary.totalTokens).toBe(prompt.tokenCount + turn.tokenCount);
+      expect(summary.byPriority[Priority.Critical]).toEqual([prompt]);
+      expect(summary.byPriority[Priority.Low]).toEqual([turn]);
+      expect(summary.byPriority[Priority.Disposable]).toEqual([]);
+    });
+  });
 });

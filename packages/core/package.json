@@ -46,14 +46,14 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "js-tiktoken": "^1.0.10"
+    "js-tiktoken": "^1.0.21"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "@vitest/coverage-v8": "^4.1.0",
-    "tsup": "^8.0.1",
-    "typescript": "^5.8.3",
-    "vitest": "^4.1.0"
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20.0.0"

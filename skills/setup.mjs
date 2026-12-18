@@ -58,7 +58,7 @@ export function initializeWorkspace() {
         id: 'init-tooling',
         description: 'Add development tooling',
         commands: [
-          'pnpm add -wD eslint prettier husky lint-staged',
+          'pnpm add -wD @biomejs/biome',
           'pnpm add -wD vitest @vitest/coverage-v8',
           'pnpm add -wD tsup',
           'pnpm add -wD @types/node',
@@ -109,15 +109,6 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
-`,
-        },
-      },
-      {
-        id: 'init-husky',
-        description: 'Initialize husky v9 pre-commit hooks',
-        commands: ['npx husky init'],
-        files: {
-          '.husky/pre-commit': `pnpm lint-staged
 `,
         },
       },
@@ -275,22 +266,23 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [20, 22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use Node.js \${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: \${{ matrix.node-version }}
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
+        uses: pnpm/action-setup@v6
       - name: Install dependencies
         run: pnpm install
       - name: Run tests
@@ -301,18 +293,16 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Install pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
+        uses: pnpm/action-setup@v6
       - name: Install dependencies
         run: pnpm install
-      - name: Run ESLint
+      - name: Run Biome
         run: pnpm lint
       - name: Check TypeScript
         run: pnpm typecheck
@@ -320,15 +310,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Install pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
+        uses: pnpm/action-setup@v6
       - name: Install dependencies
         run: pnpm install
       - name: Build packages

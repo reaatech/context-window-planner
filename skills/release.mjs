@@ -21,74 +21,64 @@ export function createReleaseWorkflow() {
     content: `name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "26"
 
 jobs:
   release:
+    name: Release
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
       id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          registry-url: 'https://registry.npmjs.org'
-
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
-          version: 8
+          node-version: \${{ env.NODE_VERSION }}
+          cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
-      - name: Run tests
-        run: pnpm test
+      - name: Verify pnpm version
+        run: pnpm --version
+
+      - name: Validate changesets
+        run: pnpm exec changeset status
 
       - name: Build packages
         run: pnpm build
 
-      - name: Generate changelog
-        id: changelog
-        run: |
-          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
-          git log --pretty=format:"- %s" \${{ github.event.repository.default_branch }}..HEAD >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+      - name: Create release PR or publish to npm
+        id: changesets
+        uses: changesets/action@v2
         with:
-          name: Release \${{ github.ref_name }}
-          body: |
-            ## Changes
-
-            \${{ steps.changelog.outputs.CHANGELOG }}
-
-            ## Installation
-
-            \`\`\`bash
-            npm install @reaatech/context-window-planner@\${{ github.ref_name }}
-            \`\`\`
-          draft: false
-          prerelease: \${{ contains(github.ref_name, 'beta') || contains(github.ref_name, 'alpha') }}
-          generate_release_notes: true
-
-      - name: Publish to npm
-        run: |
-          cd packages/core
-          pnpm publish --access public --no-git-checks
+          github-token: \${{ github.token }}
+          publish-script: pnpm release
+          version-script: pnpm version-packages:ci
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
         env:
-          NODE_AUTH_TOKEN: \${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: true
+          PNPM_CONFIG_PROVENANCE: "true"
 `,
   };
 }
@@ -261,7 +251,7 @@ Use this checklist before publishing a new version.
 
 - [ ] All tests passing (\`pnpm test\`)
 - [ ] Test coverage ≥90% (\`pnpm test:coverage\`)
-- [ ] ESLint clean (\`pnpm lint\`)
+- [ ] Biome clean (\`pnpm lint\`)
 - [ ] TypeScript clean (\`pnpm typecheck\`)
 - [ ] Build successful (\`pnpm build\`)
 - [ ] Documentation updated
@@ -274,12 +264,11 @@ Use this checklist before publishing a new version.
 
 ## Publishing
 
-- [ ] Run \`node scripts/version.js <type>\`
-- [ ] Push changes: \`git push && git push --tags\`
-- [ ] GitHub Actions will:
-  - [ ] Run CI checks
-  - [ ] Create GitHub Release
-  - [ ] Publish to npm
+- [ ] Add a changeset for each affected public package
+- [ ] Merge the changes after CI passes
+- [ ] Dispatch the Release workflow to create the Version Packages PR
+- [ ] Merge the Version Packages PR after CI passes
+- [ ] Dispatch Release again to publish through npm trusted publishing
 
 ## Post-Publish
 
@@ -331,12 +320,10 @@ export function generateReleaseFiles() {
   const files = {};
 
   const releaseWorkflow = createReleaseWorkflow();
-  const versionScript = createVersionScript();
   const publishChecklist = createPublishChecklist();
   const npmConfig = createNpmConfig();
 
   files[releaseWorkflow.name] = releaseWorkflow.content;
-  files[versionScript.name] = versionScript.content;
   files[publishChecklist.name] = publishChecklist.content;
   files[npmConfig.name] = npmConfig.content;
 

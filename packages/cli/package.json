@@ -24,6 +24,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "test": "pnpm build && vitest run",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -31,9 +32,10 @@
     "@reaatech/context-window-planner": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "tsup": "^8.0.1",
-    "typescript": "^5.3.3"
+    "@types/node": "^24.19.5",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20.0.0"

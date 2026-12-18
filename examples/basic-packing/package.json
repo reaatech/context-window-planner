@@ -10,7 +10,7 @@
     "@reaatech/context-window-planner": "workspace:*"
   },
   "devDependencies": {
-    "tsx": "^4.7.0",
-    "typescript": "^5.3.3"
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   }
 }

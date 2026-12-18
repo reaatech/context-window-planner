@@ -159,7 +159,7 @@ export function createPackage(name, options = {}) {
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint src --ext .ts",
+    "lint": "biome check src",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {},
@@ -202,12 +202,10 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       thresholds: {
-        global: {
-          statements: 90,
-          branches: 90,
-          functions: 90,
-          lines: 90,
-        },
+        statements: 90,
+        branches: 90,
+        functions: 90,
+        lines: 90,
       },
     },
   },
@@ -229,8 +227,8 @@ export function setupPreCommitHooks() {
         description: 'Create .lintstagedrc configuration',
         files: {
           '.lintstagedrc': `{
-  "*.ts": ["eslint --fix", "prettier --write"],
-  "*.{json,md}": ["prettier --write"]
+  "*.ts": ["biome check --write"],
+  "*.{json,md}": ["biome format --write"]
 }`,
         },
       },

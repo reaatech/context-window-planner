@@ -384,7 +384,7 @@ pnpm typecheck    # Type check
 ### Code Style
 
 - Use strict TypeScript
-- Follow the existing code style (enforced by ESLint/Prettier)
+- Follow the existing code style (enforced by Biome)
 - Use meaningful variable names
 - Add JSDoc comments for public APIs
 

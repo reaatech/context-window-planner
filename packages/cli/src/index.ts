@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 /**
  * CLI tool for @reaatech/context-window-planner.
  *

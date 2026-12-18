@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/reaatech/context-window-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/reaatech/context-window-planner/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)](https://www.typescriptlang.org/)
 
 > Optimize token allocation within LLM context windows. A small, dependency-light
 > TypeScript library that decides **what to include, what to summarize, and what to

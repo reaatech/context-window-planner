@@ -130,24 +130,23 @@ export function createPackageScripts() {
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
-    "lint": "eslint src test --ext .ts",
-    "lint:fix": "eslint src test --ext .ts --fix",
+    "lint": "biome check src test",
+    "lint:fix": "biome check --write src test",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm run build",
     "clean": "rm -rf dist"
   },
   "dependencies": {},
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "@vitest/coverage-v8": "^1.2.0",
-    "eslint": "^8.56.0",
-    "tsup": "^8.0.1",
-    "typescript": "^5.3.3",
-    "vitest": "^1.2.0"
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {},
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "sideEffects": false
 }
@@ -183,145 +182,72 @@ export function createRootPackageJson() {
     "dev": "pnpm -r run dev",
     "test": "pnpm -r run test",
     "test:coverage": "pnpm -r run test:coverage",
-    "lint": "pnpm -r run lint",
-    "lint:fix": "pnpm -r run lint:fix",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "typecheck": "pnpm -r run typecheck",
-    "clean": "pnpm -r run clean",
-    "prepare": "husky"
+    "clean": "pnpm -r run clean"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "@typescript-eslint/eslint-plugin": "^6.19.0",
-    "@typescript-eslint/parser": "^6.19.0",
-    "@fast-check/vitest": "^0.1.0",
-    "eslint": "^8.56.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-import": "^2.29.1",
-    "husky": "^9.0.6",
-    "lint-staged": "^15.2.0",
-    "prettier": "^3.2.4",
-    "typescript": "^5.3.3",
-    "vitest": "^1.2.0",
-    "@vitest/coverage-v8": "^1.2.0",
-    "tsup": "^8.0.1"
+    "@biomejs/biome": "^1.9.4",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@types/node": "^24.19.5",
+    "@fast-check/vitest": "^0.6.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0"
   },
   "engines": {
-    "node": ">=18.0.0",
-    "pnpm": ">=8.0.0"
+    "node": ">=22.12.0",
+    "pnpm": ">=12.29.0"
   },
-  "packageManager": "pnpm@8.15.0"
+  "packageManager": "pnpm@12.29.0"
 }
 `,
   };
 }
 
 /**
- * ESLint flat configuration
+ * Biome configuration
  */
-export function createEslintConfig() {
+export function createBiomeConfig() {
   return {
     type: 'file',
-    name: 'eslint.config.mjs',
-    content: `import js from '@eslint/js';
-import tseslint from 'typescript-eslint';
-import importPlugin from 'eslint-plugin-import';
-import prettierConfig from 'eslint-config-prettier';
-
-export default tseslint.config(
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  ...tseslint.configs.stylistic,
-  importPlugin.flatConfigs.recommended,
-  prettierConfig,
-  {
-    languageOptions: {
-      parser: tseslint.parser,
-      parserOptions: {
-        project: './tsconfig.base.json',
-      },
-    },
-    rules: {
-      // TypeScript specific
-      '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-      ],
-      '@typescript-eslint/consistent-type-imports': [
-        'error',
-        { prefer: 'type-imports' },
-      ],
-
-      // Import ordering
-      'import/order': [
-        'error',
-        {
-          groups: [
-            'builtin',
-            'external',
-            'internal',
-            ['parent', 'sibling'],
-            'index',
-          ],
-          'newlines-between': 'always',
-          alphabetize: { order: 'asc', caseInsensitive: true },
-        },
-      ],
-
-      // General
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
-      eqeqeq: ['error', 'always', { null: 'ignore' }],
-      curly: ['error', 'all'],
-    },
-  },
-  {
-    files: ['**/*.test.ts', '**/*.spec.ts'],
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unused-vars': 'off',
-      'no-console': 'off',
-    },
-  },
-  {
-    ignores: ['node_modules', 'dist', 'coverage', '*.js', '*.d.ts'],
-  },
-);
-`,
-  };
-}
-
-/**
- * Prettier configuration
- */
-export function createPrettierConfig() {
-  return {
-    type: 'file',
-    name: '.prettierrc',
+    name: 'biome.json',
     content: `{
-  "semi": true,
-  "trailingComma": "all",
-  "singleQuote": true,
-  "printWidth": 100,
-  "tabWidth": 2,
-  "useTabs": false,
-  "bracketSpacing": true,
-  "arrowParens": "always",
-  "endOfLine": "lf",
-  "overrides": [
-    {
-      "files": "*.json",
-      "options": {
-        "printWidth": 120
-      }
-    },
-    {
-      "files": "*.md",
-      "options": {
-        "printWidth": 80,
-        "proseWrap": "always"
+  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "files": {
+    "ignore": ["dist", ".turbo", "node_modules", "coverage"]
+  },
+  "organizeImports": {
+    "enabled": true
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "error"
       }
     }
-  ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all"
+    }
+  }
 }
 `,
   };
@@ -441,16 +367,14 @@ export function generateBuildFiles() {
   const tsupConfig = createTsupConfig();
   const packageScripts = createPackageScripts();
   const rootPackage = createRootPackageJson();
-  const eslintConfig = createEslintConfig();
-  const prettierConfig = createPrettierConfig();
+  const biomeConfig = createBiomeConfig();
   const tsConfig = createTsConfig();
   const gitignore = createGitignore();
 
   files[tsupConfig.name] = tsupConfig.content;
   files[packageScripts.name] = packageScripts.content;
   files[rootPackage.name] = rootPackage.content;
-  files[eslintConfig.name] = eslintConfig.content;
-  files[prettierConfig.name] = prettierConfig.content;
+  files[biomeConfig.name] = biomeConfig.content;
   files[tsConfig.name] = tsConfig.content;
   files[gitignore.name] = gitignore.content;
 

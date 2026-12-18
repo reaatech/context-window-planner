@@ -9,7 +9,7 @@ export default defineConfig({
   splitting: false,
   minify: false,
   keepNames: true,
-  target: 'node18',
+  target: 'node20',
   treeshake: true,
   outDir: 'dist',
 });

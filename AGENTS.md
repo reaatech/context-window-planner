@@ -38,7 +38,7 @@ The `skills/` directory contains project-level conventions and code-generation
 templates. They define how this project is built and may be updated when:
 
 - New patterns emerge that should be reused across modules
-- Tooling or dependencies change (e.g., ESLint config migration)
+- Tooling or dependencies change (e.g., Biome configuration migration)
 - A new category of work is identified that deserves its own skill
 
 When modifying skills, update this section of `AGENTS.md` to reflect the change.
@@ -327,7 +327,7 @@ The project uses GitHub Actions for:
 ### Required Checks Before Merge
 
 - [ ] All tests passing
-- [ ] ESLint: no errors or warnings
+- [ ] Biome: no errors or warnings
 - [ ] TypeScript: no type errors
 - [ ] Test coverage: ≥90%
 - [ ] Documentation: updated as needed

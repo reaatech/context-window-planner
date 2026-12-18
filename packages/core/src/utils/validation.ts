@@ -96,7 +96,8 @@ export function validateContextItem(item: ContextItem): void {
  * Truncate content to approximately fit a target token budget.
  *
  * Uses character-length ratio as a rough token-count estimate.
- * Appends "…" when truncation occurs.
+ * Appends "…" when truncation occurs without splitting Unicode surrogate pairs.
+ * Returns an empty string when the target budget is zero or negative.
  *
  * @param content - Original content
  * @param originalTokens - Token count of the original content
@@ -111,9 +112,17 @@ export function truncateContent(
   if (content.length === 0 || originalTokens <= 0 || targetTokens >= originalTokens) {
     return content;
   }
+  if (targetTokens <= 0) {
+    return '';
+  }
   const ratio = targetTokens / originalTokens;
   const charLimit = Math.max(1, Math.floor(content.length * ratio) - 1);
-  return `${content.slice(0, charLimit)}\u2026`;
+  const truncated = content.slice(0, charLimit);
+  const endsWithHighSurrogate = /[\uD800-\uDBFF]$/.test(truncated);
+  const continuesWithLowSurrogate = /^[\uDC00-\uDFFF]/.test(content.slice(charLimit));
+  const prefix =
+    endsWithHighSurrogate && continuesWithLowSurrogate ? truncated.slice(0, -1) : truncated;
+  return `${prefix}\u2026`;
 }
 
 /**

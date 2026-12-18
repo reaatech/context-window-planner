@@ -6,6 +6,6 @@ export default defineConfig({
   clean: true,
   outDir: 'dist',
   platform: 'node',
-  target: 'node18',
+  target: 'node20',
   shims: false,
 });

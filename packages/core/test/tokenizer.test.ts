@@ -135,6 +135,25 @@ describe('TiktokenTokenizerAdapter directly', () => {
     tokenizer.clearCache();
     expect(tokenizer.getCacheStats().size).toBe(0);
   });
+
+  it('should use defaults and handle empty input', () => {
+    const tokenizer = createTiktokenTokenizer();
+    expect(tokenizer.model).toBe('gpt-4');
+    expect(tokenizer.count('')).toBe(0);
+  });
+
+  it('should count messages and estimate every pattern type', () => {
+    const tokenizer = createTiktokenTokenizer({ cacheLimit: 2 });
+    const message = { role: 'user', content: 'hello' };
+    expect(tokenizer.countMessage(message)).toBe(
+      tokenizer.count(message.role) + tokenizer.count(message.content) + 4,
+    );
+    expect(tokenizer.estimate({ type: 'text', text: 'hello' })).toBeGreaterThan(0);
+    expect(tokenizer.estimate({ type: 'message', message })).toBeGreaterThan(0);
+    expect(tokenizer.estimate({ type: 'estimated_length', estimatedLength: 10 })).toBe(11);
+    expect(tokenizer.estimate({ type: 'unknown' as never })).toBe(0);
+    expect(tokenizer.getCacheStats().limit).toBe(2);
+  });
 });
 
 describe('AnthropicTokenizerAdapter directly', () => {
@@ -168,5 +187,23 @@ describe('AnthropicTokenizerAdapter directly', () => {
   it('should handle empty string', () => {
     const tokenizer = createAnthropicTokenizer();
     expect(tokenizer.count('')).toBe(0);
+  });
+
+  it('should use defaults and custom cache limits', () => {
+    const tokenizer = createAnthropicTokenizer({ cacheLimit: 5 });
+    expect(tokenizer.model).toBe('claude-3-opus-20240229');
+    expect(tokenizer.getCacheStats().limit).toBe(5);
+  });
+
+  it('should count messages and estimate every pattern type', () => {
+    const tokenizer = createAnthropicTokenizer();
+    const message = { role: 'user', content: 'hello' };
+    expect(tokenizer.countMessage(message)).toBe(
+      tokenizer.count(message.role) + tokenizer.count(message.content) + 4,
+    );
+    expect(tokenizer.estimate({ type: 'text', text: 'hello' })).toBe(2);
+    expect(tokenizer.estimate({ type: 'message', message })).toBeGreaterThan(0);
+    expect(tokenizer.estimate({ type: 'estimated_length', estimatedLength: 10 })).toBe(11);
+    expect(tokenizer.estimate({ type: 'unknown' as never })).toBe(0);
   });
 });
